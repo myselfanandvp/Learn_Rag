@@ -7,48 +7,84 @@ A hands-on Retrieval-Augmented Generation (RAG) learning project with two implem
 - Chat / generation: `qwen3.5:4b`
 - Embeddings: `qwen3-embedding:0.6b`
 
-The project uses the embedding model only to convert text into vectors and the chat model to generate answers from retrieved context. They serve different purposes and are not interchangeable.
+The embedding model converts documents and questions into vectors. The chat model generates the answer using retrieved context. They have different responsibilities and are not interchangeable. Use the same embedding model for document and query embeddings.
 
 ## Project layout
 
-- `data/`: demo knowledge base built from the professional profile details you have shared.
-- `pure_python/`: explicit RAG stages using Python, HTTP requests to Ollama, and Chroma; no LangChain.
-- `langchain_rag/`: the same pipeline expressed with LangChain components.
-
-See the folder READMEs for setup, commands, architecture, and guided walkthroughs.
+```text
+Learn_Rag/
+├── data/                 # Shared demo knowledge base
+│   └── anand_profile.md  # Professional profile details supplied for this demo
+├── pure_python/          # Explicit RAG pipeline; no LangChain
+├── langchain_rag/        # Equivalent pipeline using LangChain
+├── .chroma/              # Created locally at runtime; ignored by Git
+└── README.md
+```
 
 ## Requirements
 
-Python 3.11+, Ollama running locally, and the two models listed above. The examples default to `http://localhost:11434`.
+- Python 3.11 or newer
+- Ollama running locally at `http://localhost:11434`
+- `qwen3-embedding:0.6b` and `qwen3.5:4b`
 
-## Quick start
+Start Ollama and verify the models:
 
 ```bash
 ollama serve
+ollama list
+```
+
+If necessary:
+
+```bash
 ollama pull qwen3-embedding:0.6b
 ollama pull qwen3.5:4b
+```
 
+## Quick start: pure Python
+
+Run these commands from the repository root:
+
+```bash
 python -m venv .venv
 source .venv/bin/activate
+python -m pip install --upgrade pip
 pip install -r pure_python/requirements.txt
 python -m pure_python.ingest
 python -m pure_python.ask "What backend technologies does Anand use?"
 ```
 
-For the LangChain version, install `langchain_rag/requirements.txt`, then run its ingestion and ask commands as documented in `langchain_rag/README.md`.
+## Quick start: LangChain
 
-## Learning path
+Use the same virtual environment and install the second dependency set:
 
-1. Read `data/anand_profile.md` and understand the source documents.
-2. Run ingestion and inspect the chunks stored in Chroma.
-3. Ask a question and inspect retrieved chunks before reading the generated answer.
-4. Change chunk size, overlap, and top-k; compare retrieval quality.
-5. Run the same questions through both implementations and compare the pipeline stages.
+```bash
+pip install -r langchain_rag/requirements.txt
+python -m langchain_rag.ingest
+python -m langchain_rag.ask "What backend technologies does Anand use?"
+```
 
-## Privacy
+## How to learn with this repository
 
-The sample knowledge base contains only professional details shared in the conversation, for demonstration. Review it before publishing or adding more personal data. Do not put secrets, credentials, tokens, or private contact information in the knowledge base.
+1. Read the source data in `data/anand_profile.md`.
+2. Run ingestion and understand how files become chunks, embeddings, and vector records.
+3. Ask a question and inspect the retrieved chunks printed before the answer.
+4. Change chunk size, overlap, and top-k to observe how retrieval changes.
+5. Compare the explicit functions in `pure_python/` with the abstractions in `langchain_rag/`.
+6. Ask a question whose answer is absent from the data and check whether the model abstains.
 
-## Important distinction
+## Why Chroma?
 
-The `pure_python` version is framework-free in the RAG/orchestration sense: you can see and control chunking, embedding requests, vector insertion, similarity retrieval, prompt construction, and generation. It still uses the Chroma database client and `requests` as infrastructure libraries. It is not a from-scratch vector database implementation.
+Chroma is a practical local-first vector database for this demo. It persists data on disk, supports similarity search, and is straightforward to inspect from Python. The two implementations use separate local persistence directories and collections.
+
+## Privacy and scope
+
+The sample corpus contains professional details shared for this demo, not private contact information. Review the data file before making the repository public or adding more personal details. Never add passwords, API keys, tokens, or other secrets.
+
+The project is for learning, not production. It does not include authentication, a web UI, reranking, document access controls, or a full document-update lifecycle. The pure-Python implementation is framework-free at the RAG orchestration level; it still uses infrastructure libraries (Chroma and requests), rather than implementing a vector database or HTTP client from scratch.
+
+## More detailed guides
+
+- [Pure Python RAG walkthrough](pure_python/README.md)
+- [LangChain RAG walkthrough](langchain_rag/README.md)
+- [Demo knowledge base](data/README.md)
