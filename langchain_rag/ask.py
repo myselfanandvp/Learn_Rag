@@ -10,14 +10,14 @@ def answer(question: str, top_k: int = TOP_K) -> str:
     matches = store.similarity_search_with_score(question, k=top_k)
     if not matches:
         raise RuntimeError("No chunks retrieved. Run ingestion first.")
-    context = "\\n\\n".join(
-        f'[{i}] Source: {doc.metadata.get("source", "unknown")} (distance {distance:.4f})\\n{doc.page_content}'
+    context = "\n\n".join(
+        f'[{i}] Source: {doc.metadata.get("source", "unknown")} (distance {distance:.4f})\n{doc.page_content}'
         for i, (doc, distance) in enumerate(matches, 1)
     )
-    print("\\n=== RETRIEVED CONTEXT (before generation) ===\\n" + context)
+    print("\n=== RETRIEVED CONTEXT (before generation) ===\n" + context)
     prompt = ("Answer only from the retrieved context. If the answer is absent, say you do not know based on the available documents. "
-              "Do not invent facts. Cite source labels such as [1].\\n\\n"
-              f"Retrieved context:\\n{context}\\n\\nQuestion: {question}")
+              "Do not invent facts. Cite source labels such as [1].\n\n"
+              f"Retrieved context:\n{context}\n\nQuestion: {question}")
     model = ChatOllama(model=CHAT_MODEL, base_url=OLLAMA_URL, temperature=0.2)
     return model.invoke(prompt).content
 
@@ -26,7 +26,7 @@ def main():
     parser.add_argument("question", nargs="+")
     parser.add_argument("--top-k", type=int, default=TOP_K)
     args = parser.parse_args()
-    print("\\n=== ANSWER ===")
+    print("\n=== ANSWER ===")
     print(answer(" ".join(args.question), args.top_k))
 
 if __name__ == "__main__":
