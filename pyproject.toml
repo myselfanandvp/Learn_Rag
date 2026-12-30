@@ -1,0 +1,21 @@
+[project]
+name = "learn-rag"
+version = "0.1.0"
+description = "A hands-on RAG learning project using local Ollama models, Chroma, and optional LangChain."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "chromadb>=1.0,<2",
+    "requests>=2.32,<3",
+]
+
+[project.optional-dependencies]
+langchain = [
+    "langchain>=1.0,<2",
+    "langchain-chroma>=1.0,<2",
+    "langchain-ollama>=1.0,<2",
+    "langchain-text-splitters>=1.0,<2",
+]
+
+[tool.uv]
+package = false
