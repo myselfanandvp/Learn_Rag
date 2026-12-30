@@ -4,11 +4,13 @@ This folder rebuilds the same learning demo using LangChain. It shares the corpu
 
 ## Install
 
-From the repository root, with the virtual environment activated:
+From the repository root:
 
 ```bash
-pip install -r langchain_rag/requirements.txt
+uv sync --extra langchain
 ```
+
+This installs the base dependencies and the optional LangChain dependency group declared in the root `pyproject.toml`.
 
 Make sure Ollama is running and these models are available:
 
@@ -21,15 +23,15 @@ ollama list
 ## Run ingestion
 
 ```bash
-python -m langchain_rag.ingest
+uv run python -m langchain_rag.ingest
 ```
 
 ## Ask a question
 
 ```bash
-python -m langchain_rag.ask "Which backend technologies does Anand use?"
-python -m langchain_rag.ask "What AI topics is Anand learning?" --top-k 5
-python -m langchain_rag.ask "What is Anand's phone number?"
+uv run python -m langchain_rag.ask "Which backend technologies does Anand use?"
+uv run python -m langchain_rag.ask "What AI topics is Anand learning?" --top-k 5
+uv run python -m langchain_rag.ask "What is Anand's phone number?"
 ```
 
 The last question is intentionally not answerable from the source data. The model should acknowledge that the context does not provide it.
