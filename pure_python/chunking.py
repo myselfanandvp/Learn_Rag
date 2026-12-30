@@ -18,7 +18,7 @@ def split_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVE
     while start < len(text):
         end = min(start + chunk_size, len(text))
         if end < len(text):
-            boundary = text.rfind("\\n", start + chunk_size // 2, end)
+            boundary = text.rfind("\n", start + chunk_size // 2, end)
             if boundary == -1:
                 boundary = text.rfind(" ", start + chunk_size // 2, end)
             if boundary > start:
