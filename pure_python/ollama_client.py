@@ -22,7 +22,7 @@ def generate_answer(question: str, context: str) -> str:
     system = ("You are a careful RAG demonstration assistant. Answer only from the supplied retrieved context. "
               "If the context does not contain the answer, say you do not know based on the available documents. "
               "Do not invent facts. Cite source labels like [1] when making claims.")
-    user = f"Retrieved context:\\n{context}\\n\\nQuestion: {question}"
+    user = f"Retrieved context:\n{context}\n\nQuestion: {question}"
     try:
         response = requests.post(f"{OLLAMA_URL}/api/chat", json={
             "model": CHAT_MODEL,
