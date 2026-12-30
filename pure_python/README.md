@@ -33,9 +33,9 @@ RAG has two separate phases. Ingestion prepares searchable knowledge ahead of ti
 ## 2. Requirements
 
 - Python 3.11 or newer.
+- uv installed.
 - Ollama installed and running on the host.
 - Models: `qwen3-embedding:0.6b` and `qwen3.5:4b`.
-- Internet is not required after Python dependencies and Ollama models are installed.
 
 Start Ollama if it is not already running:
 
@@ -51,23 +51,20 @@ ollama pull qwen3-embedding:0.6b
 ollama pull qwen3.5:4b
 ```
 
-## 3. Install
+## 3. Install with uv
 
 Run from the repository root:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r pure_python/requirements.txt
+uv sync
 ```
 
-On Windows PowerShell, activate with `.venv\\Scripts\\Activate.ps1`.
+uv reads the root `pyproject.toml`, creates `.venv/`, and installs the base dependencies. Run commands with `uv run`; you do not need to activate the virtual environment manually.
 
 ## 4. Ingest documents
 
 ```bash
-python -m pure_python.ingest
+uv run python -m pure_python.ingest
 ```
 
 The program recursively reads Markdown and text files under `data/`, splits each file into overlapping chunks, asks Ollama to embed the chunks in a batch, then upserts vectors and metadata into `.chroma/pure_python/`. Stable IDs make repeated ingestion idempotent for unchanged chunk positions. If you edit or remove source documents, old IDs for removed chunks are not automatically deleted in this introductory version; reset the local database directory to rebuild cleanly.
@@ -75,9 +72,9 @@ The program recursively reads Markdown and text files under `data/`, splits each
 ## 5. Ask questions
 
 ```bash
-python -m pure_python.ask "Which Python backend frameworks does Anand know?"
-python -m pure_python.ask "What is Anand currently learning about AI?" --top-k 5
-python -m pure_python.ask "Which university did Anand attend?"
+uv run python -m pure_python.ask "Which Python backend frameworks does Anand know?"
+uv run python -m pure_python.ask "What is Anand currently learning about AI?" --top-k 5
+uv run python -m pure_python.ask "Which university did Anand attend?"
 ```
 
 The final question is intentionally unanswerable from the demo corpus. A good RAG system should say the source does not contain that information rather than invent an answer.
@@ -131,7 +128,7 @@ Environment variables (optional):
 Example:
 
 ```bash
-RAG_TOP_K=6 python -m pure_python.ask "Describe the technology stack."
+RAG_TOP_K=6 uv run python -m pure_python.ask "Describe the technology stack."
 ```
 
 ## 9. Experiments
