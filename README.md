@@ -1,6 +1,6 @@
 # Learn RAG with Ollama
 
-A hands-on Retrieval-Augmented Generation (RAG) learning project with two implementations: a framework-free Python workflow and an equivalent LangChain workflow. Both use your local Ollama models and a persistent Chroma vector database.
+A hands-on Retrieval-Augmented Generation (RAG) learning project with two implementations: a framework-free Python workflow and an equivalent LangChain workflow. Both use your local Ollama models and a persistent Chroma vector database. **uv** manages Python dependencies and the virtual environment.
 
 ## Your local models
 
@@ -17,6 +17,9 @@ Learn_Rag/
 │   └── anand_profile.md  # Professional profile details supplied for this demo
 ├── pure_python/          # Explicit RAG pipeline; no LangChain
 ├── langchain_rag/        # Equivalent pipeline using LangChain
+├── pyproject.toml        # uv project and dependency configuration
+├── .python-version       # Python version selected by uv
+├── uv.lock               # Generated and maintained by uv
 ├── .chroma/              # Created locally at runtime; ignored by Git
 └── README.md
 ```
@@ -24,8 +27,15 @@ Learn_Rag/
 ## Requirements
 
 - Python 3.11 or newer
+- [uv](https://docs.astral.sh/uv/) installed
 - Ollama running locally at `http://localhost:11434`
 - `qwen3-embedding:0.6b` and `qwen3.5:4b`
+
+Install uv using the official installer if it is not already installed:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
 Start Ollama and verify the models:
 
@@ -46,23 +56,39 @@ ollama pull qwen3.5:4b
 Run these commands from the repository root:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r pure_python/requirements.txt
-python -m pure_python.ingest
-python -m pure_python.ask "What backend technologies does Anand use?"
+uv sync
+uv run python -m pure_python.ingest
+uv run python -m pure_python.ask "What backend technologies does Anand use?"
 ```
+
+`uv sync` creates the project virtual environment (normally `.venv/`), resolves and installs the default dependencies from `pyproject.toml`, and maintains `uv.lock`.
 
 ## Quick start: LangChain
 
-Use the same virtual environment and install the second dependency set:
+Install the optional LangChain dependency group:
 
 ```bash
-pip install -r langchain_rag/requirements.txt
-python -m langchain_rag.ingest
-python -m langchain_rag.ask "What backend technologies does Anand use?"
+uv sync --extra langchain
+uv run python -m langchain_rag.ingest
+uv run python -m langchain_rag.ask "What backend technologies does Anand use?"
 ```
+
+The optional group includes the LangChain integrations, Chroma integration, Ollama integration, and text splitter. It also installs the base dependencies.
+
+## Useful uv commands
+
+| Command | Purpose |
+|---|---|
+| `uv sync` | Install the default pure-Python dependencies from the lockfile |
+| `uv sync --extra langchain` | Install base dependencies plus LangChain |
+| `uv run python -m pure_python.ingest` | Run pure-Python ingestion in the project environment |
+| `uv run python -m pure_python.ask "question"` | Ask the pure-Python RAG system |
+| `uv run python -m langchain_rag.ingest` | Run LangChain ingestion |
+| `uv run python -m langchain_rag.ask "question"` | Ask the LangChain RAG system |
+| `uv lock` | Re-resolve and update the lockfile |
+| `uv sync --locked` | Install exactly from the lockfile and fail if it needs updating |
+| `uv add package-name` | Add a runtime dependency to the project |
+| `uv add --optional langchain package-name` | Add a dependency to the optional LangChain group |
 
 ## How to learn with this repository
 
